@@ -1,0 +1,142 @@
+<section class="sim" aria-labelledby="sim-title">
+    <div class="card sim-card">
+        <h2 id="sim-title">CE Amplifier Simulator — วงจรอ้างอิง Voltage Divider</h2>
+        <p class="hint">ผลทั้งหมดได้จากการรัน <strong>ngspice</strong> จริงผ่าน <code>spice_engine.py</code>
+        — ไม่ใช่ค่าที่ใส่ไว้ล่วงหน้า และไม่ซ่อนความผิดพลาดของ Solver</p>
+
+        <form method="post" action="/simulate" class="sim-form" id="sim-form">
+            <input type="hidden" name="mode" value="spice">
+
+            <fieldset class="analysis-group">
+                <legend>Analysis Mode</legend>
+                <div class="analysis-row">
+                    {% for value, label in analysis_options %}
+                    <label class="analysis-option">
+                        <input type="radio" name="analysis" value="{{ value }}"
+                               {% if value == analysis %}checked{% endif %}>
+                        <span>{{ label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <h3>Circuit Parameters</h3>
+            <div class="form-grid sim-grid">
+                {% for name, label, unit, placeholder in fields %}
+                <div class="field">
+                    <label for="sim-{{ name }}">{{ label }}</label>
+                    <div class="input-row">
+                        <input type="text" id="sim-{{ name }}" name="{{ name }}"
+                               value="{{ sim_form[name] }}" placeholder="{{ placeholder }}"
+                               inputmode="decimal" autocomplete="off">
+                        <span class="unit">{{ unit }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-calculate" id="sim-run">Run Simulation</button>
+            <span class="run-hint" id="sim-run-hint">เรียก ngspice แบบ Batch · timeout 45 s</span>
+        </form>
+    </div>
+
+    {% if circuit %}{% include 'circuit.html' %}{% endif %}
+
+    <div class="card status-card" role="status" aria-live="polite">
+        <div class="status-line">
+            <strong>Run Status:</strong>
+            {% if sim_status == 'success' %}
+                <span class="badge badge-ok">SUCCESS · ngspice {% if engine %}{{ engine.version }}{% endif %}</span>
+            {% elif sim_status == 'error' %}
+                <span class="badge badge-error">ERROR — ไม่มีผลจำลองให้แสดง</span>
+            {% elif sim_status == 'running' %}
+                <span class="badge badge-run">RUNNING…</span>
+            {% else %}
+                <span class="badge badge-idle">IDLE — ยังไม่ได้รัน</span>
+            {% endif %}
+        </div>
+        {% if engine %}
+        <dl class="engine-meta">
+            <dt>Engine</dt><dd>{{ engine.name }} {{ engine.version }} ({{ engine.executable }})</dd>
+            <dt>Analysis</dt><dd><code>{{ engine.directive }}</code></dd>
+            <dt>BJT Model</dt><dd><code>{{ engine.model }}</code> — {{ engine.model_note }}</dd>
+            <dt>Vin reference</dt><dd>{{ engine.vin_reference }}</dd>
+        </dl>
+        {% else %}
+        <p class="hint">ยังไม่มี engine information — กด Run Simulation เพื่อรันจริง</p>
+        {% endif %}
+    </div>
+
+    {% if sim_warnings %}
+    <div class="warnings" role="note">
+        <strong>หมายเหตุผล AC:</strong>
+        <ul>{% for warning in sim_warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    {% if sim_rows %}
+    <div class="card results-card">
+        <h2>SPICE Results — {{ analysis_label }}</h2>
+        <p class="hint provenance">แหล่งที่มา: ngspice {{ engine.version }} ·
+        directive <code>{{ engine.directive }}</code> · model <code>{{ engine.model }}</code></p>
+        <table class="results">
+            <thead><tr><th>Quantity</th><th>Value (จาก ngspice)</th></tr></thead>
+            <tbody>
+                {% for label, value in sim_rows %}
+                <tr><td>{{ label }}</td><td>{{ value }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if charts.gain %}
+    <div class="card chart-card">
+        <h2>Bode Magnitude — จาก <code>.ac</code> จริง</h2>
+        <div class="chart-wrap">{{ charts.gain|safe }}</div>
+    </div>
+    <div class="card chart-card">
+        <h2>Bode Phase — จาก <code>.ac</code> จริง</h2>
+        <div class="chart-wrap">{{ charts.phase|safe }}</div>
+    </div>
+    {% endif %}
+
+    {% if charts.waveform %}
+    <div class="card chart-card">
+        <h2>Transient Waveform — จาก <code>.tran</code> จริง</h2>
+        <div class="chart-wrap">{{ charts.waveform|safe }}</div>
+        <p class="hint">Vin (teal) วัดที่โหนด <code>in</code> ก่อน Cin · Vout (orange) วัดที่โหนด <code>out</code></p>
+    </div>
+    {% endif %}
+
+    {% if analytical_rows %}
+    <div class="card results-card analytical">
+        <h2>Analytical Reference — <code>dc_bias.py</code> (ไม่ใช่ SPICE)</h2>
+        <p class="hint">Forward-Active Approximation: β = 100, VBE = 0.7 V คงที่
+        — แสดงแยกเพื่อเปรียบเทียบสมมติฐาน ไม่ใช่ผลเดียวกับตาราง SPICE ด้านบน</p>
+        <table class="results">
+            <thead><tr><th>Quantity</th><th>Value (สมการประมาณ)</th></tr></thead>
+            <tbody>
+                {% for label, value in analytical_rows %}
+                <tr><td>{{ label }}</td><td>{{ value }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if analytical_warnings %}
+        <ul class="hint">
+            {% for warning in analytical_warnings %}<li>{{ warning }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if netlist %}
+    <details class="card evidence">
+        <summary>หลักฐานการรัน — Netlist และ ngspice log</summary>
+        <h3>Netlist ที่ส่งให้ ngspice</h3>
+        <pre>{{ netlist }}</pre>
+        <h3>ngspice log (ส่วนหนึ่งจาก output จริง)</h3>
+        <pre>{{ log_excerpt }}</pre>
+    </details>
+    {% endif %}
+</section>

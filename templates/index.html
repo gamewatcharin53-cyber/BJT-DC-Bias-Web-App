@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BJT DC Bias Calculator</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-    <div class="container">
+    <div class="container{% if mode == 'spice' %} container-wide{% endif %}">
         <header>
-            <h1>BJT DC Bias Calculator</h1>
-            <p class="subtitle">วงจรขยาย Common-Emitter (NPN) 3 โหมด — Voltage Divider Bias,
+            <h1>{% if mode == 'spice' %}BJT Amplifier Simulator v1 — ngspice{% else %}BJT DC Bias Calculator{% endif %}</h1>
+            <p class="subtitle">{% if mode == 'spice' %}CE Voltage Divider Amplifier — DC .op / AC .ac / Transient .tran
+            ผลทั้งหมดจาก ngspice จริง{% else %}วงจรขยาย Common-Emitter (NPN) 3 โหมด — Voltage Divider Bias,
             Fixed Bias และ Emitter Bias (single supply)
-            — แบบจำลอง Forward-Active: β คงที่, VBE คงที่</p>
+            — แบบจำลอง Forward-Active: β คงที่, VBE คงที่{% endif %}</p>
         </header>
 
         <form method="get" action="/" class="card mode-card">
@@ -39,7 +41,7 @@
         </div>
         {% endif %}
 
-        {% if mode_valid %}
+        {% if mode_valid and mode != 'spice' %}
         <form method="post" action="/calculate" class="card form-card">
             <h2>ค่าวงจรที่ต้องการคำนวณ</h2>
             <input type="hidden" name="mode" value="{{ mode }}">
@@ -73,6 +75,9 @@
         </div>
         {% endif %}
 
+        {% if mode == 'spice' %}
+        {% include 'simulator.html' %}
+        {% else %}
         {% if circuit %}{% include 'circuit.html' %}{% endif %}
 
         {% if rows %}
@@ -96,6 +101,7 @@
             </table>
             <p class="hint">ผลจาก Forward-Active Approximation — ไม่ใช่การจำลอง SPICE</p>
         </div>
+        {% endif %}
         {% endif %}
     </div>
 </body>

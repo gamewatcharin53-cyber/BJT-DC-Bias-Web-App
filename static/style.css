@@ -162,6 +162,131 @@ table.results tbody tr:nth-child(even) { background: #f7fbfe; }
     .card { padding: 16px; }
 }
 
+/* ---------- Lab 04 — CE Amplifier Simulator ---------- */
+
+.container-wide { max-width: 1180px; }
+
+.sim-card h2, .status-card h2, .chart-card h2 {
+    color: var(--blue);
+    font-size: 1.15rem;
+    margin: 0 0 10px;
+}
+
+.sim-card h3 {
+    color: var(--navy);
+    font-size: 0.98rem;
+    margin: 18px 0 10px;
+}
+
+.sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.analysis-group {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 12px 14px;
+    margin: 14px 0 4px;
+}
+
+.analysis-group legend {
+    font-weight: bold;
+    color: var(--navy);
+    font-size: 0.9rem;
+    padding: 0 6px;
+}
+
+.analysis-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+}
+
+.analysis-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    color: var(--ink);
+}
+
+.analysis-option input { accent-color: var(--teal); }
+
+.run-hint {
+    display: inline-block;
+    margin-left: 12px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: bold;
+    border: 1px solid transparent;
+}
+
+.badge-ok { background: #e7f6ee; color: #136b4e; border-color: #a7d6bd; }
+.badge-error { background: var(--red-bg); color: var(--red-line); border-color: #e6b5b0; }
+.badge-run { background: #e6f1fa; color: var(--blue); border-color: #b9d5e8; }
+.badge-idle { background: #f0f3f6; color: var(--muted); border-color: var(--line); }
+
+.engine-meta {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 4px 14px;
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+.engine-meta dt { font-weight: bold; color: var(--navy); }
+.engine-meta dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+.provenance { margin: 0 0 12px; }
+
+.chart-wrap { width: 100%; overflow-x: auto; }
+svg.chart { display: block; width: 100%; min-width: 620px; height: auto; }
+
+.analytical { border-left: 4px solid #7b8fa0; }
+
+.evidence summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--blue);
+}
+
+.evidence pre {
+    background: #f4f8fb;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    white-space: pre;
+}
+
+.evidence h3 {
+    color: var(--navy);
+    font-size: 0.95rem;
+    margin: 14px 0 6px;
+}
+
+@media (max-width: 760px) {
+    .sim-grid { grid-template-columns: 1fr; }
+    .engine-meta { grid-template-columns: 1fr; gap: 2px; }
+    .engine-meta dd { margin-bottom: 8px; }
+    .run-hint { display: block; margin-left: 0; }
+}
+
 /* แถบเลือกโหมดวงจร (Lab 03) */
 .mode-card h2 {
     color: var(--blue);
